@@ -1,0 +1,16 @@
+{
+  "projectName": "agents-skills-repo",
+  "permissions": {
+    "allow": [
+      "Bash(git:*)",
+      "Bash(ls:*)",
+      "Read(**)",
+      "Write(Agents/**)",
+      "Write(Skills/**)",
+      "Write(agents.json)",
+      "Write(skills.json)"
+    ],
+    "deny": []
+  },
+  "env": {}
+}

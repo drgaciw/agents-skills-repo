@@ -1,0 +1,156 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Registry of all skills in this repository",
+  "skills": [
+    {
+      "name": "summarize-changes",
+      "description": "Summarizes recent git changes as a concise, human-readable changelog entry suitable for release notes or a team standup",
+      "file": "Skills/example-skill.md",
+      "arguments": "Optional date range or version string, e.g. 'since yesterday' or 'v1.2.0..v1.3.0'",
+      "tags": ["git", "changelog", "documentation"],
+      "added": "2026-06-01"
+    },
+    {
+      "name": "gitnexus-guide",
+      "description": "Use when the user asks about GitNexus itself — available tools, how to query the knowledge graph, MCP resources, graph schema, or workflow reference.",
+      "file": "Skills/gitnexus/gitnexus-guide/SKILL.md",
+      "tags": ["gitnexus", "reference"],
+      "added": "2026-06-01",
+      "source": "cursor"
+    },
+    {
+      "name": "gitnexus-cli",
+      "description": "Use when the user needs to run GitNexus CLI commands like analyze/index a repo, check status, clean the index, generate a wiki, or list indexed repos.",
+      "file": "Skills/gitnexus/gitnexus-cli/SKILL.md",
+      "tags": ["gitnexus", "cli"],
+      "added": "2026-06-01",
+      "source": "cursor"
+    },
+    {
+      "name": "gitnexus-exploring",
+      "description": "Use when the user asks how code works, wants to understand architecture, trace execution flows, or explore unfamiliar parts of the codebase.",
+      "file": "Skills/gitnexus/gitnexus-exploring/SKILL.md",
+      "tags": ["gitnexus", "exploration", "architecture"],
+      "added": "2026-06-01",
+      "source": "cursor"
+    },
+    {
+      "name": "gitnexus-debugging",
+      "description": "Use when the user is debugging a bug, tracing an error, or asking why something fails.",
+      "file": "Skills/gitnexus/gitnexus-debugging/SKILL.md",
+      "tags": ["gitnexus", "debugging"],
+      "added": "2026-06-01",
+      "source": "cursor"
+    },
+    {
+      "name": "gitnexus-impact-analysis",
+      "description": "Use when the user wants to know what will break if they change something, or needs safety analysis before editing code.",
+      "file": "Skills/gitnexus/gitnexus-impact-analysis/SKILL.md",
+      "tags": ["gitnexus", "impact", "risk"],
+      "added": "2026-06-01",
+      "source": "cursor"
+    },
+    {
+      "name": "gitnexus-pr-review",
+      "description": "Use when the user wants to review a pull request, understand what a PR changes, assess risk of merging, or check for missing test coverage.",
+      "file": "Skills/gitnexus/gitnexus-pr-review/SKILL.md",
+      "tags": ["gitnexus", "pr", "review"],
+      "added": "2026-06-01",
+      "source": "cursor"
+    },
+    {
+      "name": "gitnexus-refactoring",
+      "description": "Use when the user wants to rename, extract, split, move, or restructure code safely.",
+      "file": "Skills/gitnexus/gitnexus-refactoring/SKILL.md",
+      "tags": ["gitnexus", "refactor"],
+      "added": "2026-06-01",
+      "source": "cursor"
+    },
+    {
+      "name": "gitnexus-agent-lead",
+      "description": "Orchestration skill for gitnexus-lead agent; pick specialist subagents and enforce MCP + analyze prerequisites.",
+      "file": "Skills/gitnexus/agent-skills/gitnexus-agent-lead/SKILL.md",
+      "pairsWithAgent": "gitnexus-lead",
+      "tags": ["gitnexus", "agent-skill", "orchestrator"],
+      "added": "2026-06-01",
+      "source": "cursor"
+    },
+    {
+      "name": "gitnexus-agent-exploring",
+      "description": "Project skill for gitnexus-explorer + GitNexus MCP exploration. Use when mapping architecture, tracing execution flows, or answering 'how does X work?'",
+      "file": "Skills/gitnexus/agent-skills/gitnexus-agent-exploring/SKILL.md",
+      "pairsWithAgent": "gitnexus-explorer",
+      "tags": ["gitnexus", "agent-skill", "exploration"],
+      "added": "2026-06-01",
+      "source": "cursor"
+    },
+    {
+      "name": "gitnexus-agent-debugging",
+      "description": "Project skill for gitnexus-debugger + GitNexus MCP bug hunting with query/context/process traces and detect_changes for regressions.",
+      "file": "Skills/gitnexus/agent-skills/gitnexus-agent-debugging/SKILL.md",
+      "pairsWithAgent": "gitnexus-debugger",
+      "tags": ["gitnexus", "agent-skill", "debugging"],
+      "added": "2026-06-01",
+      "source": "cursor"
+    },
+    {
+      "name": "gitnexus-agent-impact",
+      "description": "Project skill for gitnexus-impact-analyst: upstream blast radius, detect_changes pairing, risk tiers.",
+      "file": "Skills/gitnexus/agent-skills/gitnexus-agent-impact/SKILL.md",
+      "pairsWithAgent": "gitnexus-impact-analyst",
+      "tags": ["gitnexus", "agent-skill", "impact"],
+      "added": "2026-06-01",
+      "source": "cursor"
+    },
+    {
+      "name": "gitnexus-agent-pr-review",
+      "description": "Project skill for gitnexus-pr-reviewer; map PR diffs to processes and d=1 dependents via detect_changes + impact.",
+      "file": "Skills/gitnexus/agent-skills/gitnexus-agent-pr-review/SKILL.md",
+      "pairsWithAgent": "gitnexus-pr-reviewer",
+      "tags": ["gitnexus", "agent-skill", "pr"],
+      "added": "2026-06-01",
+      "source": "cursor"
+    },
+    {
+      "name": "gitnexus-agent-refactor",
+      "description": "Project skill for gitnexus-refactor-architect; rename/extract flows with dry-run rename + detect_changes verification.",
+      "file": "Skills/gitnexus/agent-skills/gitnexus-agent-refactor/SKILL.md",
+      "pairsWithAgent": "gitnexus-refactor-architect",
+      "tags": ["gitnexus", "agent-skill", "refactor"],
+      "added": "2026-06-01",
+      "source": "cursor"
+    },
+    {
+      "name": "graphite-fundamentals",
+      "description": "Guides Graphite CLI (gt) workflows for stacked branches and PRs — init/trunk, checkout branch picker, gt create with stacked commits, folding branches, and reading stack state.",
+      "file": "Skills/graphite/graphite-fundamentals/SKILL.md",
+      "tags": ["graphite", "stacked-prs", "fundamentals"],
+      "added": "2026-06-01",
+      "source": "cursor"
+    },
+    {
+      "name": "graphite-repo-bootstrap",
+      "description": "First-time and maintenance setup for Graphite in a Git repo — gt init, gt repo init, selecting or changing trunk with --trunk, and guarded use of --reset.",
+      "file": "Skills/graphite/graphite-repo-bootstrap/SKILL.md",
+      "tags": ["graphite", "setup", "bootstrap"],
+      "added": "2026-06-01",
+      "source": "cursor"
+    },
+    {
+      "name": "graphite-restack-recovery",
+      "description": "Recover from Graphite restack/gt modify conflicts using gt add, gt continue, gt abort, and full-stack repair sequences.",
+      "file": "Skills/graphite/graphite-restack-recovery/SKILL.md",
+      "tags": ["graphite", "conflicts", "recovery"],
+      "added": "2026-06-01",
+      "source": "cursor"
+    },
+    {
+      "name": "graphite-submit-sync",
+      "description": "Pushes Graphite-managed branches and syncs stacked PRs using gt submit, --stack, gt ss, and gt sync including update-only workflows.",
+      "file": "Skills/graphite/graphite-submit-sync/SKILL.md",
+      "tags": ["graphite", "publish", "sync"],
+      "added": "2026-06-01",
+      "source": "cursor"
+    }
+  ]
+}

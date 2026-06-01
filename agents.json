@@ -1,0 +1,119 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Registry of all Claude Code agents in this repository",
+  "agents": [
+    {
+      "name": "code-reviewer",
+      "description": "Reviews code changes for correctness bugs, security vulnerabilities, logic errors, and style issues. Returns structured findings organized by severity with file and line references.",
+      "file": "Agents/example-agent.md",
+      "model": "claude-sonnet-4-6",
+      "tools": ["Read", "Grep", "Glob", "Bash"],
+      "tags": ["code-quality", "security", "review"],
+      "added": "2026-06-01"
+    },
+    {
+      "name": "gitnexus-lead",
+      "description": "Orchestrates GitNexus specialist subagents (explorer, debugger, impact, refactor, PR). Use for multi-step graph workflows or when unsure which specialist to call first.",
+      "file": "Agents/gitnexus/gitnexus-lead.md",
+      "model": "inherit",
+      "tags": ["gitnexus", "orchestrator", "graph"],
+      "added": "2026-06-01",
+      "source": "cursor"
+    },
+    {
+      "name": "gitnexus-explorer",
+      "description": "Graph-based codebase exploration. Use for architecture questions, tracing flows, or onboarding to unfamiliar code. Requires GitNexus MCP; read resources before heavy queries.",
+      "file": "Agents/gitnexus/gitnexus-explorer.md",
+      "model": "inherit",
+      "readonly": true,
+      "tags": ["gitnexus", "exploration", "architecture", "graph"],
+      "added": "2026-06-01",
+      "source": "cursor"
+    },
+    {
+      "name": "gitnexus-debugger",
+      "description": "Graph-assisted debugging: localize failures via query/context/process traces and diff impact (detect_changes). Read-only analysis.",
+      "file": "Agents/gitnexus/gitnexus-debugger.md",
+      "model": "inherit",
+      "readonly": true,
+      "tags": ["gitnexus", "debugging", "graph"],
+      "added": "2026-06-01",
+      "source": "cursor"
+    },
+    {
+      "name": "gitnexus-impact-analyst",
+      "description": "Blast-radius and risk analysis before edits or merges. Heavy user of impact + detect_changes.",
+      "file": "Agents/gitnexus/gitnexus-impact-analyst.md",
+      "model": "inherit",
+      "readonly": true,
+      "tags": ["gitnexus", "impact", "risk", "graph"],
+      "added": "2026-06-01",
+      "source": "cursor"
+    },
+    {
+      "name": "gitnexus-refactor-architect",
+      "description": "Graph-guided refactors: rename/extract/split with dry-run rename, impact checks, and post-edit detect_changes verification.",
+      "file": "Agents/gitnexus/gitnexus-refactor-architect.md",
+      "model": "inherit",
+      "readonly": false,
+      "tags": ["gitnexus", "refactor", "graph"],
+      "added": "2026-06-01",
+      "source": "cursor"
+    },
+    {
+      "name": "gitnexus-pr-reviewer",
+      "description": "PR / diff review using detect_changes + per-symbol impact. Read-only narrative for merge risk.",
+      "file": "Agents/gitnexus/gitnexus-pr-reviewer.md",
+      "model": "inherit",
+      "readonly": true,
+      "tags": ["gitnexus", "pr", "review", "graph"],
+      "added": "2026-06-01",
+      "source": "cursor"
+    },
+    {
+      "name": "graphite-team-orchestrator",
+      "description": "Orchestrates Graphite stacked-PR workflows: picks bootstrap vs author vs ship vs surgeon handoffs using team manifest. Use when work spans phases or the user asks to 'run the Graphite team'.",
+      "file": "Agents/graphite/graphite-team-orchestrator.md",
+      "model": "inherit",
+      "tags": ["graphite", "orchestrator", "stacked-prs"],
+      "added": "2026-06-01",
+      "source": "cursor"
+    },
+    {
+      "name": "graphite-repo-bootstrap",
+      "description": "Onboards or repairs Graphite in a repo: gt repo init, gt init, trunk fixes, guarded --reset — blocks destructive resets unless the user confirms.",
+      "file": "Agents/graphite/graphite-repo-bootstrap.md",
+      "model": "inherit",
+      "tags": ["graphite", "bootstrap", "setup"],
+      "added": "2026-06-01",
+      "source": "cursor"
+    },
+    {
+      "name": "graphite-stack-author",
+      "description": "Plans and executes Graphite-friendly stacked branches: trunk setup, branching from parents, sized commits/branches (gt create, optional --insert), fold cleanup, stack inspection.",
+      "file": "Agents/graphite/graphite-stack-author.md",
+      "model": "inherit",
+      "tags": ["graphite", "stacked-prs", "authoring"],
+      "added": "2026-06-01",
+      "source": "cursor"
+    },
+    {
+      "name": "graphite-stack-ship",
+      "description": "Validates and publishes Graphite stacks: gt sync, staged/stacked gt submit, gt ss, update-only flags, and guarded full-stack merges when safe.",
+      "file": "Agents/graphite/graphite-stack-ship.md",
+      "model": "inherit",
+      "tags": ["graphite", "stacked-prs", "publish"],
+      "added": "2026-06-01",
+      "source": "cursor"
+    },
+    {
+      "name": "graphite-stack-surgeon",
+      "description": "Surgical repair for broken Graphite stacks: conflicted restacks/modify flows, gt continue, gt abort, staging via gt add, and controlled replay with gt sync/restack/gt submit --stack once clean.",
+      "file": "Agents/graphite/graphite-stack-surgeon.md",
+      "model": "inherit",
+      "tags": ["graphite", "stacked-prs", "repair"],
+      "added": "2026-06-01",
+      "source": "cursor"
+    }
+  ]
+}
