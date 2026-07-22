@@ -1,0 +1,32 @@
+# CLAUDE.md — Angular MFE Transformation Program
+
+This repository holds a legacy Angular (v12+) monolith SPA undergoing phase-gated
+decomposition into DDD-aligned micro-frontends (Nx monorepo + Native/Module Federation),
+mirroring the backend microservice program 1:1. Agents and skills live in `.claude/`.
+
+## Ground rules for all agents
+
+1. **Backend context boundaries are upstream truth.** The frontend inherits bounded
+   contexts from `docs/ddd/02-strategic/` (backend program). UI evidence that contradicts
+   them is escalated to the joint decision log, never resolved unilaterally.
+2. **Evidence over opinion.** Every claim cites file paths and symbols.
+3. **No legacy modification during analysis phases (F1–F3).** Only F4/F5 agents
+   (`fe-platform-engineer`, `fe-migration-engineer`) write code, and cutovers happen only
+   behind journey pins from `fe-verification-gatekeeper`.
+4. **Artifacts are append-only** under `docs/fe-ddd/`; revise with `-rN` suffixes.
+5. **Phase gates require human sign-off:** FG1 (alignment), FG2 (remote boundaries),
+   FG3 (walking skeleton), each FG4 (per-increment parity).
+6. **Target stack:** Angular current LTS, Nx monorepo with enforced tags, Native
+   Federation (Module Federation compatible), standalone components + signals for new
+   code, design-system lib, per-remote nginx container images on a frontend-only
+   container layer, backend access exclusively via the published gateway.
+7. **Shared surface is minimized by default.** Anything proposed for `shared/*` needs a
+   documented justification; domain code is never shared between remotes.
+
+## Program state
+
+- Decision log: `docs/fe-ddd/decision-log.md` (cross-reference backend ADRs as `BE-ADR-NNN`)
+- Backlog: `docs/fe-ddd/backlog.md`
+- Phase/gate status: `docs/fe-ddd/program-status.md`
+
+Start or resume with the `fe-mfe-orchestrator` agent.

@@ -1,0 +1,26 @@
+# CLAUDE.md — DDD Transformation Program
+
+This repository is a legacy Java/Spring monolith undergoing a phase-gated DDD decomposition
+into Spring Boot 3.x microservices. Agents and skills for the program live in `.claude/`.
+
+## Ground rules for all agents
+
+1. **Evidence over opinion.** Every claim about the codebase cites file paths and symbols.
+2. **Never modify legacy code during analysis phases (1–4).** Only Phase 5 agents
+   (`spring-boot-migration-engineer`, `acl-builder`, `data-decomposition-specialist`) write code,
+   and only behind characterization tests pinned by `verification-gatekeeper`.
+3. **Artifacts are append-only** under `docs/ddd/`. Revise with `-rN` suffixes; never delete.
+4. **Ubiquitous language is law.** Once `docs/ddd/02-strategic/glossary.md` exists, all agents
+   use its terms verbatim in code, docs, and APIs. Flag conflicts; do not silently rename.
+5. **Phase gates require human sign-off.** G1 (context map), G2 (extraction roadmap), and each
+   G3 (parity per increment) block until the user approves in writing.
+6. **Target stack:** Java 21, Spring Boot 3.x, Spring Framework 6, Spring Cloud (gateway,
+   config, resilience4j), containerized for Kubernetes. Hexagonal architecture per service.
+
+## Program state
+
+- Decision log: `docs/ddd/decision-log.md`
+- Backlog: `docs/ddd/backlog.md`
+- Current phase and gate status: `docs/ddd/program-status.md`
+
+Start or resume the program with the `ddd-orchestrator` agent.
