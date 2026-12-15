@@ -1,0 +1,26 @@
+name: Reusable docs validation smoke test
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - .github/workflows/reusable-docs-validation.yml
+      - .github/workflows/reusable-docs-conformance.yml
+      - docs/reusable-docs-validation.md
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    # Same-repository relative reference intentionally exercises this PR's workflow.
+    # External callers must use the released full commit SHA instead.
+    uses: ./.github/workflows/reusable-docs-validation.yml
+    with:
+      docs_paths: |
+        README.md
+        docs/reusable-docs-validation.md
+      skill_paths: |
+        Skills/
+      agent_paths: |
+        Agents/
