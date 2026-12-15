@@ -1,0 +1,190 @@
+name: Reusable docs and skills validation
+
+on:
+  workflow_call:
+    inputs:
+      docs_paths:
+        description: Newline-delimited Markdown paths or directories ending in /.
+        type: string
+        default: |
+          README.md
+          docs/
+      skill_paths:
+        description: Skill directories ending in /, or exact Markdown definition paths.
+        type: string
+        default: ''
+      agent_paths:
+        description: Agent definition directories ending in /, or exact Markdown paths.
+        type: string
+        default: ''
+
+# Advisory only. No outputs for conditionally skipping required checks.
+permissions:
+  contents: read
+
+jobs:
+  docs:
+    name: Docs and skill metadata
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Check the caller event before using its repository
+        if: ${{ github.event_name != 'pull_request' }}
+        run: |
+          echo 'Call this workflow from pull_request, not pull_request_target or another event.'
+          exit 1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Install pinned safe YAML parser (Ubuntu 24.04 / Python 3.12 x64)
+        working-directory: ${{ runner.temp }}
+        run: |
+          /usr/bin/python3 -I -m venv reusable-docs-venv
+          reusable-docs-venv/bin/python -I -m pip install --only-binary=:all: --no-deps --require-hashes -r /dev/stdin <<'REQ'
+          PyYAML==6.0.3 --hash=sha256:ba1cc08a7ccde2d2ec775841541641e4548226580ab850948cbfda66a1befcdc
+          REQ
+      - name: Validate the caller PR's changed Markdown as data
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          MERGE_SHA: ${{ github.sha }}
+          DOCS_PATHS: ${{ inputs.docs_paths }}
+          SKILL_PATHS: ${{ inputs.skill_paths }}
+          AGENT_PATHS: ${{ inputs.agent_paths }}
+        run: |
+          "$RUNNER_TEMP/reusable-docs-venv/bin/python" -I - <<'PY'
+          import json
+          import os
+          import re
+          import subprocess
+          from pathlib import PurePosixPath
+
+          import yaml
+
+
+          def fail(reason, path=None):
+              prefix = f"{json.dumps(path, ensure_ascii=True)}: " if path is not None else ""
+              raise SystemExit(prefix + reason)
+
+
+          def git(*args):
+              return subprocess.check_output(["git", *args])
+
+
+          def pr_merge():
+              # Do not let the caller override the checked objects through workflow inputs.
+              if os.environ.get("EVENT_NAME") != "pull_request":
+                  fail("requires a pull_request caller, not a targeted or privileged event")
+              base, head, merge = (os.environ.get(k, "") for k in ("BASE_SHA", "HEAD_SHA", "MERGE_SHA"))
+              if not all(re.fullmatch(r"[0-9a-f]{40}", sha) for sha in (base, head, merge)):
+                  fail("missing trusted full PR SHAs")
+              if git("rev-parse", "HEAD").decode().strip() != merge:
+                  fail("checkout does not match event merge commit")
+              parents = git("show", "-s", "--format=%P", merge).decode().split()
+              if parents != [base, head]:
+                  fail("checked out merge parents do not match the PR event base/head pair")
+              return base, merge
+
+
+          def path_list(key):
+              value = os.environ.get(key, "")
+              entries = [line.strip() for line in value.splitlines() if line.strip()]
+              if len(value) > 8192 or len(entries) > 64:
+                  fail(f"{key}: allowlist exceeds the supported size")
+              for entry in entries:
+                  parts = entry.removesuffix("/").split("/")
+                  if (not all(re.fullmatch(r"[A-Za-z0-9_. -]+", part) and part not in {".", ".."}
+                              for part in parts)
+                          or (not entry.endswith("/") and not entry.endswith(".md"))):
+                      fail(f"{key}: expected a literal relative directory ending in / or a .md file")
+              return entries
+
+
+          def in_paths(path, entries):
+              return any(path.startswith(entry) if entry.endswith("/") else path == entry for entry in entries)
+
+
+          def validate_frontmatter(path, text, is_skill):
+              lines = text.splitlines()
+              if lines[0] != "---" or "---" not in lines[1:]:
+                  fail("missing YAML delimiters", path)
+              end = lines.index("---", 1)
+              if not any(line.strip() for line in lines[end + 1:]):
+                  fail("empty body", path)
+              header = "\n".join(lines[1:end])
+              if len(header.encode("utf-8")) > 16384:
+                  fail("frontmatter exceeds 16 KiB", path)
+              try:
+                  node = yaml.compose(header, Loader=yaml.SafeLoader)
+              except (yaml.YAMLError, RecursionError):
+                  fail("malformed YAML", path)
+              if not isinstance(node, yaml.MappingNode):
+                  fail("expected a YAML mapping", path)
+              keys = set()
+              for key, value in node.value:
+                  if not isinstance(key, yaml.ScalarNode) or key.value in keys:
+                      fail("invalid or duplicate key", path)
+                  keys.add(key.value)
+                  if key.value in {"name", "description"}:
+                      if not (isinstance(value, yaml.ScalarNode)
+                              and value.tag == "tag:yaml.org,2002:str" and value.value.strip()):
+                          fail("name and description must be nonempty strings", path)
+                      if is_skill and key.value == "name" and value.value != PurePosixPath(path).parent.name:
+                          fail("skill name differs from directory", path)
+              if not {"name", "description"} <= keys:
+                  fail("missing name or description", path)
+
+
+          def main():
+              base, merge = pr_merge()
+              docs, skills, agents = map(path_list, ("DOCS_PATHS", "SKILL_PATHS", "AGENT_PATHS"))
+              # No glob matching or PR-controlled code. A rename is a deletion plus an addition.
+              diff = git("diff", "--raw", "--no-abbrev", "-z", "--no-ext-diff", "--no-textconv",
+                         "--no-renames", base, merge, "--").split(b"\0")[:-1]
+              if len(diff) % 2:
+                  fail("unrecognized diff structure")
+              docs_only, checked = bool(diff), 0
+              for i in range(0, len(diff), 2):
+                  old, new, _, blob, status = diff[i].decode("ascii").split()
+                  try:
+                      path = diff[i+1].decode("utf-8")
+                  except UnicodeDecodeError:
+                      docs_only = False
+                      continue
+                  basename = PurePosixPath(path).name
+                  # Workflow/policy and instruction entry-point files still get ordinary review.
+                  if (status not in {"A", "M"} or new != "100644" or old not in {":000000", ":100644"}
+                          or not path.endswith(".md") or path.startswith((".github/", ".git/"))
+                          or basename.casefold() in {"agents.md", "agent.md", "claude.md", "codeowners.md"}
+                          or any(ord(c) < 32 or ord(c) == 127 for c in path)):
+                      docs_only = False
+                      continue
+                  in_docs, in_skills, in_agents = (in_paths(path, group) for group in (docs, skills, agents))
+                  if not (in_docs or in_skills or in_agents):
+                      docs_only = False
+                      continue
+                  if in_agents and in_skills:
+                      fail("skill and agent path policies overlap", path)
+                  if int(git("cat-file", "-s", blob)) > 2_097_152:
+                      fail("document exceeds 2 MiB", path)
+                  try:
+                      text = git("cat-file", "blob", blob).decode("utf-8-sig")
+                  except UnicodeDecodeError:
+                      fail("document is not UTF-8", path)
+                  if not text.strip() or "\0" in text:
+                      fail("empty or binary document", path)
+                  if re.search(r"^(?:<<<<<<< |>>>>>>> )", text, re.M):
+                      fail("conflict marker", path)
+                  is_skill = basename == "SKILL.md"
+                  if is_skill or (in_agents and basename != "README.md") or path in skills:
+                      validate_frontmatter(path, text, is_skill)
+                  checked += 1
+              category = "docs-only paths" if docs_only else "ordinary code review path"
+              print(f"Checked {checked} document(s); {category}. Existing review and checks are unchanged.")
+
+
+          main()
+          PY
